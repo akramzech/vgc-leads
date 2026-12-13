@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="VGC Leads">
+<meta name="apple-mobile-web-app-title" content="Leads Amsha">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>VGC Leads</title>
+<title>Leads Amsha</title>
 <style>
 :root{--g:#1F8A50;--gs:#EAF5EE;--or:#F07C1F;--bl:#3D7FD6;--vi:#8A63D2;--gy:#9A9AA2;--t:#1d1d1f;--t2:#6e6e73;--t3:#8e8e93;--ln:#E8E8ED;--bg:#F5F5F7}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -135,7 +135,7 @@ const ST = {Baru:'#F07C1F',Dihubungi:'#3D7FD6',Berminat:'#8A63D2','Dah Booking':
 const STATUSES = Object.keys(ST);
 const AV = ['#E9E4F7','#DDEBFA','#DDF1E6','#FBE9D9','#F8E0E7','#DDF0EF'], AVT = ['#6B4FB8','#2F6DB8','#1F7A47','#B8631A','#B8405F','#0F7F78'];
 const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
-const S = { leads:[], statuses:STATUSES, fighters:[], f:{st:'semua',fi:'semua',cp:'semua',q:'',qk:'semua'}, sel:null, me:ls.get(ME_KEY), loading:false, err:'', stale:false, readAt:'', first:true, saving:false, draft:{}, saved:null, lockMsg:'' };
+const S = { leads:[], statuses:STATUSES, fighters:[], f:{st:'semua',fi:'semua',cp:'semua',q:'',qk:'semua'}, sel:null, me:'', loading:false, err:'', stale:false, readAt:'', first:true, saving:false, draft:{}, saved:null, lockMsg:'' };
 let PIN = SAMPLE ? 'sample' : ls.get(PIN_KEY);
 const $app = document.getElementById('app');
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -219,12 +219,9 @@ function syncHtml(){
 }
 function sideHtml(){
   const f=S.f, nav=(k,v,lab,n,extra)=>`<button class="nav ${f[k]===v?'on':''}" data-f="${k}" data-v="${esc(v)}"><span>${esc(lab)}</span><b>${n==null?'':n}</b></button>`;
-  let h=`<div class="logo"><i>V</i>VGC Leads</div>`+nav('st','semua','Semua lead',S.leads.length);
+  let h=`<div class="logo"><i>V</i>Leads Amsha</div>`+nav('st','semua','Semua lead',S.leads.length);
   S.statuses.forEach(s=>{ h+=nav('st',s,s,count(l=>l.status===s)); });
   const cps=campaigns(); if(cps.length){ h+='<div class="sec">Campaign</div>'; cps.forEach(c=>{ h+=nav('cp',c[0],c[0],c[1]); }); if(f.cp!=='semua') h+=nav('cp','semua','Semua campaign',null); }
-  h+='<div class="sec">Fighter</div>'+nav('fi','semua','Semua fighter',null)+nav('fi','__none','Belum assign',count(l=>!l.fighter));
-  S.fighters.forEach(n=>{ h+=nav('fi',n,n,count(l=>l.fighter===n)); });
-  h+=`<div class="me">Saya ialah:<select id="me"><option value="">— pilih nama —</option>${S.fighters.map(n=>`<option ${S.me===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>`;
   h+=`<div class="sync" id="sync">${syncHtml()}</div>`;
   return h;
 }
@@ -233,10 +230,10 @@ function listHtml(){
   const chip=(k,lab)=>`<button class="chip ${f.qk===k?'on':''}" data-f="qk" data-v="${k}">${lab}</button>`;
   let h=`<div class="lh"><div class="t"><button class="ib" data-act="drawer" aria-label="Menu">${I.menu}</button><h1>${f.st==='semua'?'Semua lead':esc(f.st)}</h1><button class="reload ${S.loading?'spin':''}" id="rl" data-act="reload">${I.reload}Reload</button></div>
   <input class="search" id="q" placeholder="Cari nama, nombor, emel…" value="${esc(f.q)}" autocomplete="off">
-  <div class="chips">${chip('semua','Semua')}${chip('hari','Hari ni')}${chip('belum','Belum dihubungi')}${chip('saya','Saya')}</div></div>`;
+  <div class="chips">${chip('semua','Semua')}${chip('hari','Hari ni')}${chip('belum','Belum dihubungi')}</div></div>`;
   if(S.err) h+=`<div class="bar">${esc(S.err)}${S.stale?' Data terakhir yang berjaya dipaparkan.':''}</div>`;
   h+='<div class="items">';
-  if(!v.length) h+=`<div class="empty">${S.loading?'Memuatkan…':(S.leads.length?'Tiada lead sepadan dengan tapisan.':'Belum ada lead.')}${f.qk==='saya'&&!S.me?'<br>Pilih nama kau di menu (“Saya ialah”).':''}</div>`;
+  if(!v.length) h+=`<div class="empty">${S.loading?'Memuatkan…':(S.leads.length?'Tiada lead sepadan dengan tapisan.':'Belum ada lead.')}</div>`;
   v.forEach(l=>{
     const d=l.t?new Date(l.t):null, tm=d?(dayLabel(d)==='Hari ni'?fmtT(d):dayLabel(d)):'';
     const prev=(l.jawapan||[]).map(x=>pretty(x.a)).filter(Boolean).slice(0,2).join(' · ');
@@ -254,7 +251,6 @@ function detHtml(){
   <div class="seg">${S.statuses.map(s=>`<button data-st="${esc(s)}" style="--c:${ST[s]||'#9A9AA2'}" class="${l.status===s?'on':''}">${esc(s)}</button>`).join('')}</div>
   <div class="card"><h3>Jawapan form</h3><div class="qa">${(l.jawapan||[]).map(x=>`<div><label>${esc(label(x.q))}</label>${esc(pretty(x.a))}</div>`).join('')}${l.email?`<div><label>Emel</label>${esc(l.email)}</div>`:''}${l.phone?`<div><label>Telefon</label>${esc(l.phone)}</div>`:''}</div></div>
   <div class="two"><div class="card"><h3>Aktiviti</h3><div class="tl"><div><i class="g1"></i><span><b>Lead masuk</b> dari iklan${d?' · '+esc(fmtT(d)):''}</span></div>${l.kemaskini?`<div><i class="g1"></i><span><b>${esc(l.status)}</b>${l.oleh?' · '+esc(l.oleh):''} · ${esc(ago(l.kemaskini))}</span></div>`:`<div><i></i><span style="color:var(--t2)">Belum dihubungi${d?' · '+esc(ago(l.t).replace(' lepas','')):''}</span></div>`}</div>
-   <div class="fi">Fighter<select id="fi"><option value="">Belum assign</option>${S.fighters.map(n=>`<option ${l.fighter===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
    <textarea id="nota" maxlength="600" placeholder="Tulis nota selepas call…">${esc(nota)}</textarea><div class="sv"><button data-act="nota" ${S.saving?'disabled':''}>Simpan nota</button><span id="sv">${S.saved===l.id?'Disimpan ✓':''}</span></div></div>
   <div class="card src"><h3>Sumber iklan</h3><b>Campaign</b> ${esc(l.campaign||'—')}<br><b>Ad set</b> ${esc(l.adset||'—')}<br><b>Ad</b> ${esc(l.ad||'—')}<br><b>Form</b> ${esc(l.form||'—')}<br><b>Platform</b> ${esc(platName(l.platform))}${l.organic?'<br><b>Organik</b> ya':''}</div></div>`;
   return h;
@@ -278,9 +274,9 @@ function toast(m){ const t=document.createElement('div'); t.className='toast'; t
 /* ---------- actions ---------- */
 async function save(id,patch){
   const l=S.leads.find(x=>x.id===id); if(!l) return;
-  const prev=Object.assign({},l); Object.assign(l,patch); if(patch.status||patch.fighter!==undefined||patch.nota!==undefined){ l.kemaskini=new Date().toISOString(); l.oleh=S.me||l.fighter||''; }
+  const prev=Object.assign({},l); Object.assign(l,patch); if(patch.status||patch.fighter!==undefined||patch.nota!==undefined){ l.kemaskini=new Date().toISOString(); l.oleh=''; }
   S.saving=true; render();
-  try{ const r=await api(Object.assign({action:'leadUpdate',id:id,oleh:S.me||''},patch)); Object.assign(l,{status:r.status,fighter:r.fighter,nota:r.nota,kemaskini:r.kemaskini,oleh:r.oleh}); delete S.draft[id]; S.saved=patch.nota!==undefined?id:null; }
+  try{ const r=await api(Object.assign({action:'leadUpdate',id:id,oleh:''},patch)); Object.assign(l,{status:r.status,fighter:r.fighter,nota:r.nota,kemaskini:r.kemaskini,oleh:r.oleh}); delete S.draft[id]; S.saved=patch.nota!==undefined?id:null; }
   catch(e){ S.saved=null; Object.assign(l,prev); toast(e.message); if(isPinErr(e.message)){ ls.del(PIN_KEY); PIN=''; S.lockMsg=e.message; } }
   S.saving=false; render();
 }
@@ -301,8 +297,7 @@ document.addEventListener('input',e=>{
   else if(e.target.id==='nota'){ const l=cur(); if(l){ S.draft[l.id]=e.target.value; S.saved=null; const sv=document.getElementById('sv'); if(sv) sv.textContent=''; } }
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='fi'){ const l=cur(); if(l) save(l.id,{fighter:e.target.value}); }
-  else if(e.target.id==='me'){ S.me=e.target.value; ls.set(ME_KEY,S.me); render(); }
+  if(false){}
 });
 document.addEventListener('submit',e=>{
   if(e.target.id==='lf'){ e.preventDefault(); const v=document.getElementById('pin').value.trim(); if(!v) return; PIN=v; ls.set(PIN_KEY,v); S.lockMsg=''; render(); load(true); }
