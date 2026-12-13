@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F5F5F7">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Leads Amsyar">
+<meta name="apple-mobile-web-app-title" content="Leads Coaching">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Leads Amsyar</title>
+<title>Leads Coaching</title>
 <style>
 :root{--g:#1F8A50;--gs:#EAF5EE;--or:#F07C1F;--bl:#3D7FD6;--vi:#8A63D2;--gy:#9A9AA2;--t:#1d1d1f;--t2:#6e6e73;--t3:#8e8e93;--ln:#E8E8ED;--bg:#F5F5F7}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -219,7 +219,7 @@ function syncHtml(){
 }
 function sideHtml(){
   const f=S.f, nav=(k,v,lab,n,extra)=>`<button class="nav ${f[k]===v?'on':''}" data-f="${k}" data-v="${esc(v)}"><span>${esc(lab)}</span><b>${n==null?'':n}</b></button>`;
-  let h=`<div class="logo"><i>V</i>Leads Amsyar</div>`+nav('st','semua','Semua lead',S.leads.length);
+  let h=`<div class="logo"><i>V</i>Leads Coaching</div>`+nav('st','semua','Semua lead',S.leads.length);
   S.statuses.forEach(s=>{ h+=nav('st',s,s,count(l=>l.status===s)); });
   const cps=campaigns(); if(cps.length){ h+='<div class="sec">Campaign</div>'; cps.forEach(c=>{ h+=nav('cp',c[0],c[0],c[1]); }); if(f.cp!=='semua') h+=nav('cp','semua','Semua campaign',null); }
   h+=`<div class="sync" id="sync">${syncHtml()}</div>`;
