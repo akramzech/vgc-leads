@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="Leads Coaching">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <title>Leads Coaching</title>
 <style>
 :root{--g:#1F8A50;--gs:#EAF5EE;--or:#F07C1F;--bl:#3D7FD6;--vi:#8A63D2;--gy:#9A9AA2;--t:#1d1d1f;--t2:#6e6e73;--t3:#8e8e93;--ln:#E8E8ED;--bg:#F5F5F7}
@@ -26,6 +26,7 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 /* side */
 .side{background:#fff;border-right:1px solid var(--ln);padding:22px 14px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin:0 8px 18px}
+.logo img{width:30px;height:30px;border-radius:9px;display:block}
 .logo i{width:30px;height:30px;border-radius:9px;background:var(--g);display:grid;place-items:center;color:#fff;font-style:normal;font-size:13px;font-weight:800}
 .nav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;font-size:14.5px;font-weight:500;text-align:left;width:100%}
 .nav span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -90,13 +91,16 @@ textarea{background:var(--bg);border-color:transparent;min-height:92px;resize:ve
 .src{font-size:14px;line-height:1.9;word-break:break-word}.src b{font-weight:600}
 .fi{margin-top:16px;font-size:13px;color:var(--t2)}.fi select{margin-top:6px}
 /* login */
-.login{height:100vh;height:100dvh;display:grid;place-items:center;padding:24px}
-.lg{background:#fff;border-radius:24px;padding:32px 28px;width:100%;max-width:380px;box-shadow:0 0 0 1px #ECECF0,0 20px 50px rgba(0,0,0,.06);text-align:center}
+.login{height:100vh;height:100dvh;display:grid;align-items:center;justify-items:start;padding:24px 8vw;background:#1b1530 url(img/login-desktop.jpg) center/cover no-repeat}
+.lg{box-sizing:border-box;background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(18px) saturate(1.1);backdrop-filter:blur(18px) saturate(1.1);border-radius:24px;padding:30px 28px;width:100%;max-width:370px;box-shadow:0 0 0 1px rgba(255,255,255,.5),0 24px 60px rgba(20,10,40,.35);text-align:center}
 .lg .logo{justify-content:center;margin:0 0 8px;font-size:21px}
+.lg .logo img{width:34px;height:34px;border-radius:9px;margin-right:10px;display:block}
 .lg p{color:var(--t2);font-size:14.5px;margin-bottom:20px}
-.lg input{width:100%;font-size:18px;text-align:center;letter-spacing:.2em;padding:13px;border-radius:12px;border:1px solid #E3E3E8;font-family:inherit;outline:0}
+.lg input{width:100%;font-size:18px;text-align:center;letter-spacing:.2em;padding:13px;border-radius:12px;border:1px solid #E3E3E8;font-family:inherit;outline:0;background:rgba(255,255,255,.9)}
 .lg input:focus{border-color:var(--g)}
 .lg button{margin-top:14px;width:100%;background:var(--g);color:#fff;font-weight:600;font-size:16px;padding:13px;border-radius:12px}
+@media (orientation:portrait){.login{background-image:url(img/login-portrait.jpg);background-position:center top;justify-items:center;align-items:end;padding:24px 20px calc(9vh + env(safe-area-inset-bottom))}}
+@media (max-width:520px){.lg{max-width:none}}
 .err{color:#C2410C;font-size:13.5px;margin-top:12px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d1f;color:#fff;font-size:14px;font-weight:500;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60;max-width:90vw}
 .bar{background:#FFF4EA;color:#9A4A0B;font-size:13px;padding:8px 20px;border-bottom:1px solid #F7DFC8}
@@ -219,7 +223,7 @@ function syncHtml(){
 }
 function sideHtml(){
   const f=S.f, nav=(k,v,lab,n,extra)=>`<button class="nav ${f[k]===v?'on':''}" data-f="${k}" data-v="${esc(v)}"><span>${esc(lab)}</span><b>${n==null?'':n}</b></button>`;
-  let h=`<div class="logo"><i>V</i>Leads Coaching</div>`+nav('st','semua','Semua lead',S.leads.length);
+  let h=`<div class="logo"><img src="icon-192.png" alt="">Leads Coaching</div>`+nav('st','semua','Semua lead',S.leads.length);
   S.statuses.forEach(s=>{ h+=nav('st',s,s,count(l=>l.status===s)); });
   const cps=campaigns(); if(cps.length){ h+='<div class="sec">Campaign</div>'; cps.forEach(c=>{ h+=nav('cp',c[0],c[0],c[1]); }); if(f.cp!=='semua') h+=nav('cp','semua','Semua campaign',null); }
   h+=`<div class="sync" id="sync">${syncHtml()}</div>`;
@@ -256,7 +260,7 @@ function detHtml(){
   return h;
 }
 function loginHtml(){
-  return `<div class="login"><form class="lg" id="lf"><div class="logo"><i>V</i>VGC Leads</div><p>Masukkan PIN untuk lihat lead.</p><input id="pin" type="password" inputmode="text" autocomplete="current-password" placeholder="PIN" autofocus><button type="submit">Buka</button>${S.lockMsg?`<div class="err">${esc(S.lockMsg)}</div>`:''}</form></div>`;
+  return `<div class="login"><form class="lg" id="lf"><div class="logo"><img src="icon-192.png" alt="">Leads Coaching</div><p>Masukkan PIN untuk lihat lead.</p><input id="pin" type="password" inputmode="text" autocomplete="current-password" placeholder="PIN" autofocus><button type="submit">Buka</button>${S.lockMsg?`<div class="err">${esc(S.lockMsg)}</div>`:''}</form></div>`;
 }
 function render(keepDraft){
   if(!PIN){ document.body.className=''; $app.innerHTML=loginHtml(); return; }
