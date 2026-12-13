@@ -101,6 +101,19 @@ textarea{background:var(--bg);border-color:transparent;min-height:92px;resize:ve
 .lg button{margin-top:14px;width:100%;background:var(--g);color:#fff;font-weight:600;font-size:16px;padding:13px;border-radius:12px}
 @media (orientation:portrait){.login{background-image:url(img/login-portrait.jpg);background-position:center top;justify-items:center;align-items:end;padding:24px 20px calc(9vh + env(safe-area-inset-bottom))}}
 @media (max-width:520px){.lg{max-width:none}}
+.sb{display:inline-flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:3px 8px;border-radius:7px;white-space:nowrap}
+.sb.web{background:#E3EEFB;color:#2A62AE}.sb.meta{background:#EDE6F9;color:#6B45B8}
+.tags{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dh .tags{flex-direction:column;align-items:flex-end;align-self:flex-start;margin-top:4px}
+.it .r2b{font-size:13px;color:var(--t3);margin:-3px 0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qa .full{grid-column:1/-1}.qa .long{white-space:pre-wrap;line-height:1.55;font-size:15.5px}
+.na{color:var(--t3)!important;font-weight:400!important;font-size:14.5px}
+.fld{margin-top:14px;font-size:13px;color:var(--t2);min-width:0}
+.fld select,.fld input{margin-top:6px}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}.f2 .fld{margin-top:0}
+input[type=date],input[type=number]{font-family:inherit;font-size:15px;border:1px solid #E3E3E8;background:#fff;border-radius:10px;padding:9px 10px;color:var(--t);width:100%;min-width:0;min-height:42px;outline:0;-webkit-appearance:none;appearance:none}
+input[type=date]:focus,input[type=number]:focus,select:focus{border-color:var(--g);outline:0}
+.rm{display:flex;align-items:center;gap:8px}.rm em{font-style:normal;font-weight:600;color:var(--t2);margin-top:6px}
 .err{color:#C2410C;font-size:13.5px;margin-top:12px;line-height:1.5}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d1f;color:#fff;font-size:14px;font-weight:500;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);z-index:60;max-width:90vw}
 .bar{background:#FFF4EA;color:#9A4A0B;font-size:13px;padding:8px 20px;border-bottom:1px solid #F7DFC8}
@@ -135,11 +148,12 @@ textarea{background:var(--bg);border-color:transparent;min-height:92px;resize:ve
 const API_URL = 'https://script.google.com/macros/s/AKfycbxN3hgYCsBPrz95wKycEiteY8MZHLxXQ02OnHRkSmb9vBwlVoQbAZwAKbdIj22dawqwfQ/exec';
 const PIN_KEY='vl_pin_v1', ME_KEY='vl_me_v1', CACHE_KEY='vl_cache_v1';
 const SAMPLE = window.VL_SAMPLE || null;
-const ST = {Baru:'#F07C1F',Dihubungi:'#3D7FD6',Berminat:'#8A63D2','Dah Booking':'#1F8A50','Tak Berminat':'#9A9AA2'};
+const ST = {Baru:'#F07C1F',Dihubungi:'#3D7FD6','Follow Up':'#0E9AA7',Berminat:'#8A63D2','Quotation Dihantar':'#5B6BC4','Dah Booking':'#1F8A50','Tak Berminat':'#9A9AA2','Tidak Respons':'#B2704F'};
+const SRC = {meta:'Meta Ads',web:'Website Coaching'};
 const STATUSES = Object.keys(ST);
 const AV = ['#E9E4F7','#DDEBFA','#DDF1E6','#FBE9D9','#F8E0E7','#DDF0EF'], AVT = ['#6B4FB8','#2F6DB8','#1F7A47','#B8631A','#B8405F','#0F7F78'];
 const ls = { get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, del:k=>{try{localStorage.removeItem(k)}catch(e){}} };
-const S = { leads:[], statuses:STATUSES, fighters:[], f:{st:'semua',fi:'semua',cp:'semua',q:'',qk:'semua'}, sel:null, me:'', loading:false, err:'', stale:false, readAt:'', first:true, saving:false, draft:{}, saved:null, lockMsg:'' };
+const S = { leads:[], statuses:STATUSES, fighters:[], f:{st:'semua',sr:'semua',cp:'semua',q:'',qk:'semua'}, errs:[], sel:null, me:'', loading:false, err:'', stale:false, readAt:'', first:true, saving:false, draft:{}, saved:null, lockMsg:'' };
 let PIN = SAMPLE ? 'sample' : ls.get(PIN_KEY);
 const $app = document.getElementById('app');
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -183,7 +197,7 @@ async function load(manual){
   try{
     const d=await api({action:'leads'});
     const old=new Set(S.leads.map(l=>l.id));
-    S.leads=d.leads||[]; S.statuses=d.statuses||STATUSES; S.fighters=d.fighters||[]; S.readAt=d.readAt||new Date().toISOString(); S.stale=false;
+    S.leads=d.leads||[]; S.errs=d.errors||[]; S.statuses=d.statuses||STATUSES; S.fighters=d.fighters||[]; S.readAt=d.readAt||new Date().toISOString(); S.stale=false;
     ls.set(CACHE_KEY,JSON.stringify({leads:S.leads.slice(0,60),readAt:S.readAt}));
     if(!S.first){ const nw=S.leads.filter(l=>!old.has(l.id)).length; if(nw) toast(nw===1?'1 lead baru masuk':nw+' lead baru masuk'); }
     S.first=false;
@@ -193,26 +207,30 @@ async function load(manual){
     if(isPinErr(e.message)){ ls.del(PIN_KEY); PIN=''; S.lockMsg=e.message; S.loading=false; render(); return; }
     S.err=e.message; S.stale=S.leads.length>0;
   }
-  S.loading=false; render(manual);
+  S.loading=false; render();
 }
 const wide=()=>window.matchMedia('(min-width:761px)').matches;
 
 /* ---------- derived ---------- */
 function visible(){
-  const f=S.f, q=f.q.trim().toLowerCase(), today=ymd(new Date());
+  const f=S.f, q=f.q.trim().toLowerCase(), qd=q.replace(/\D/g,''), today=ymd(new Date());
   return S.leads.filter(l=>{
+    if(f.sr!=='semua'&&l.src!==f.sr) return false;
     if(f.st!=='semua'&&l.status!==f.st) return false;
     if(f.cp!=='semua'&&l.campaign!==f.cp) return false;
-    if(f.fi==='__none'){ if(l.fighter) return false; } else if(f.fi!=='semua'&&l.fighter!==f.fi) return false;
     if(f.qk==='hari'&&(!l.t||ymd(new Date(l.t))!==today)) return false;
     if(f.qk==='belum'&&l.status!=='Baru') return false;
-    if(f.qk==='saya'&&(!S.me||l.fighter!==S.me)) return false;
-    if(q){ const hay=[l.nama,l.phone,l.email,l.campaign,l.fighter].concat((l.jawapan||[]).map(x=>x.a)).join(' ').toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    if(q){
+      const ph=String(l.phone||'').replace(/\D/g,''), loc=ph.indexOf('60')===0?'0'+ph.slice(2):ph;
+      const hay=[l.nama,l.company,l.jawatan,l.phone,ph,loc,l.email,l.campaign,l.fighter,l.id].concat((l.jawapan||[]).map(x=>x.a)).join(' ').toLowerCase();
+      if(hay.indexOf(q)<0&&!(qd.length>=3&&/^[\d+\s().-]+$/.test(q)&&hay.indexOf(qd)>=0)) return false;
+    }
     return true;
   });
 }
-const count = fn => S.leads.filter(fn).length;
-const campaigns = () => { const m={}; S.leads.forEach(l=>{ if(l.campaign) m[l.campaign]=(m[l.campaign]||0)+1; }); return Object.keys(m).map(k=>[k,m[k]]); };
+/* jumlah sidebar dikira daripada data sebenar, mengikut tapisan lain (sumber / status / campaign) supaya sepadan dengan senarai */
+const facet = skip => S.leads.filter(l=>(skip==='sr'||S.f.sr==='semua'||l.src===S.f.sr)&&(skip==='st'||S.f.st==='semua'||l.status===S.f.st)&&(skip==='cp'||S.f.cp==='semua'||l.campaign===S.f.cp));
+const campaigns = () => { const m={}; facet('cp').forEach(l=>{ if(l.campaign) m[l.campaign]=(m[l.campaign]||0)+1; }); if(S.f.cp!=='semua'&&!(S.f.cp in m)) m[S.f.cp]=0; return Object.keys(m).map(k=>[k,m[k]]); };
 const cur = () => S.leads.find(l=>l.id===S.sel)||null;
 
 /* ---------- render ---------- */
@@ -222,9 +240,14 @@ function syncHtml(){
   return `<span class="d ${S.err?'off':''}"></span>${S.err?'Tak dapat kemas kini':'Auto-kemas kini dari sheet'}<br>Terakhir: ${esc(t)}${SAMPLE?'<br>(data contoh)':''}<br><button data-act="lock">Kunci / tukar PIN</button>`;
 }
 function sideHtml(){
-  const f=S.f, nav=(k,v,lab,n,extra)=>`<button class="nav ${f[k]===v?'on':''}" data-f="${k}" data-v="${esc(v)}"><span>${esc(lab)}</span><b>${n==null?'':n}</b></button>`;
-  let h=`<div class="logo"><img src="icon-192.png" alt="">Leads Coaching</div>`+nav('st','semua','Semua lead',S.leads.length);
-  S.statuses.forEach(s=>{ h+=nav('st',s,s,count(l=>l.status===s)); });
+  const f=S.f, nav=(k,v,lab,n)=>`<button class="nav ${f[k]===v?'on':''}" data-f="${k}" data-v="${esc(v)}"><span>${esc(lab)}</span><b>${n==null?'':n}</b></button>`;
+  const all=f.sr==='semua'&&f.st==='semua'&&f.cp==='semua';
+  let h=`<div class="logo"><img src="icon-192.png" alt="">Leads Coaching</div><button class="nav ${all?'on':''}" data-f="all" data-v="x"><span>Semua lead</span><b>${S.leads.length}</b></button>`;
+  const fs=facet('sr'), fst=facet('st');
+  h+='<div class="sec">Sumber lead</div>';
+  Object.keys(SRC).forEach(k=>{ h+=nav('sr',k,SRC[k],(S.errs||[]).some(e=>e.src===k)?'!':fs.filter(l=>l.src===k).length); });
+  h+='<div class="sec">Status</div>';
+  S.statuses.forEach(st=>{ h+=nav('st',st,st,fst.filter(l=>l.status===st).length); });
   const cps=campaigns(); if(cps.length){ h+='<div class="sec">Campaign</div>'; cps.forEach(c=>{ h+=nav('cp',c[0],c[0],c[1]); }); if(f.cp!=='semua') h+=nav('cp','semua','Semua campaign',null); }
   h+=`<div class="sync" id="sync">${syncHtml()}</div>`;
   return h;
@@ -232,83 +255,117 @@ function sideHtml(){
 function listHtml(){
   const v=visible(), f=S.f;
   const chip=(k,lab)=>`<button class="chip ${f.qk===k?'on':''}" data-f="qk" data-v="${k}">${lab}</button>`;
-  let h=`<div class="lh"><div class="t"><button class="ib" data-act="drawer" aria-label="Menu">${I.menu}</button><h1>${f.st==='semua'?'Semua lead':esc(f.st)}</h1><button class="reload ${S.loading?'spin':''}" id="rl" data-act="reload">${I.reload}Reload</button></div>
-  <input class="search" id="q" placeholder="Cari nama, nombor, emel…" value="${esc(f.q)}" autocomplete="off">
+  let h=`<div class="lh"><div class="t"><button class="ib" data-act="drawer" aria-label="Menu">${I.menu}</button><h1>${esc([f.sr!=='semua'?SRC[f.sr]:'',f.st!=='semua'?f.st:''].filter(Boolean).join(' · ')||'Semua lead')}</h1><button class="reload ${S.loading?'spin':''}" id="rl" data-act="reload">${I.reload}Reload</button></div>
+  <input class="search" id="q" placeholder="Cari nama, company, nombor, emel…" value="${esc(f.q)}" autocomplete="off">
   <div class="chips">${chip('semua','Semua')}${chip('hari','Hari ni')}${chip('belum','Belum dihubungi')}</div></div>`;
   if(S.err) h+=`<div class="bar">${esc(S.err)}${S.stale?' Data terakhir yang berjaya dipaparkan.':''}</div>`;
+  (S.errs||[]).forEach(e=>{ h+=`<div class="bar">${esc(e.msg||'Satu sumber gagal dimuatkan.')} Sumber lain masih dipaparkan.</div>`; });
   h+='<div class="items">';
   if(!v.length) h+=`<div class="empty">${S.loading?'Memuatkan…':(S.leads.length?'Tiada lead sepadan dengan tapisan.':'Belum ada lead.')}</div>`;
   v.forEach(l=>{
-    const d=l.t?new Date(l.t):null, tm=d?(dayLabel(d)==='Hari ni'?fmtT(d):dayLabel(d)):'';
-    const prev=(l.jawapan||[]).map(x=>pretty(x.a)).filter(Boolean).slice(0,2).join(' · ');
-    h+=`<button class="it ${l.id===S.sel?'on':''}" data-sel="${esc(l.id)}">${l.status==='Baru'?'<span class="nw"></span>':''}${avatar(l.nama,42)}<div class="m"><div class="r1"><span>${esc(l.nama||'(tiada nama)')}</span><small>${esc(tm)}</small></div><div class="r2">${esc(prev||l.campaign||'')}</div>${pill(l.status)}</div></button>`;
+    const d=l.t?new Date(l.t):null, tm=d?(dayLabel(d)==='Hari ni'?fmtT(d):dayLabel(d)):'', web=l.src==='web';
+    const prev=web?(l.company||''):((l.jawapan||[]).map(x=>pretty(x.a)).filter(Boolean).slice(0,2).join(' · ')||l.campaign||'');
+    const prev2=web?[pretty(l.w&&l.w.fokus),l.peserta].filter(Boolean).join(' · '):'';
+    h+=`<button class="it ${l.id===S.sel?'on':''}" data-sel="${esc(l.id)}">${l.status==='Baru'?'<span class="nw"></span>':''}${avatar(l.nama,42)}<div class="m"><div class="r1"><span>${esc(l.nama||'(tiada nama)')}</span><small>${esc(tm)}</small></div><div class="r2">${esc(prev)}</div>${prev2?`<div class="r2b">${esc(prev2)}</div>`:''}<div class="tags"><span class="sb ${web?'web':'meta'}">${web?'Website':'Meta Ads'}</span>${pill(l.status)}</div></div></button>`;
   });
   return h+'</div>';
 }
+const fmtD = y => { const p=String(y||'').split('-'); return p.length===3?(+p[2])+' '+BLN[+p[1]-1]+' '+p[0]:''; };
+const dval = (l,k) => { const d=S.draft[l.id]; if(d&&d[k]!==undefined) return d[k]; return k==='deal'?(l.deal==null?'':String(l.deal)):(l[k]||''); };
 function detHtml(){
   const l=cur(); if(!l) return `<div class="empty" style="padding-top:120px">${S.leads.length?'Pilih lead di senarai.':''}</div>`;
-  const d=l.t?new Date(l.t):null, wa=digits(l.phone);
-  const draft=S.draft[l.id]; const nota=draft!==undefined?draft:(l.nota||'');
-  let h=`<button class="back" data-act="back">${I.back}Lead</button>
-  <div class="dh">${avatar(l.nama,64)}<div style="flex:1;min-width:0"><h2>${esc(l.nama||'(tiada nama)')}</h2><div class="sub">${d?'Masuk '+esc(dayLabel(d).toLowerCase()==='hari ni'?'hari ni':dayLabel(d))+', '+esc(fmtT(d))+' · ':''}${esc(platName(l.platform))}${d?' · '+esc(ago(l.t)):''}</div></div>${pill(l.status)}</div>
+  const d=l.t?new Date(l.t):null, wa=digits(l.phone), web=l.src==='web', w=l.w||{};
+  const masuk=d?'Masuk '+(dayLabel(d)==='Hari ni'?'hari ni':dayLabel(d))+', '+fmtT(d)+' · '+ago(l.t):'';
+  const sub=web?[[l.company,l.jawatan].filter(Boolean).join(' · '),masuk].filter(Boolean).map(esc).join('<br>'):esc((d?'Masuk '+(dayLabel(d)==='Hari ni'?'hari ni':dayLabel(d))+', '+fmtT(d)+' · ':'')+platName(l.platform)+(d?' · '+ago(l.t):''));
+  const na='<span class="na">Tidak dinyatakan</span>';
+  const qa=(l.jawapan||[]).map(x=>{
+    const long=web&&/^Cabaran/.test(x.q), v=web?String(x.a||''):pretty(x.a);
+    return `<div class="${long?'full long':''}"><label>${esc(web?x.q:label(x.q))}</label>${v?esc(v):na}</div>`;
+  }).join('')+(!web&&l.email?`<div><label>Emel</label>${esc(l.email)}</div>`:'')+(!web&&l.phone?`<div><label>Telefon</label>${esc(l.phone)}</div>`:'');
+  const tl=[`<div><i class="g1"></i><span><b>Lead masuk</b> dari ${web?'website':'iklan'}${d?' · '+esc(fmtT(d)):''}</span></div>`];
+  if(l.kemaskini) tl.push(`<div><i class="g1"></i><span><b>${esc(l.status)}</b>${l.oleh?' · '+esc(l.oleh):''} · ${esc(ago(l.kemaskini))}</span></div>`);
+  else if(l.status!=='Baru') tl.push(`<div><i class="g1"></i><span><b>${esc(l.status)}</b></span></div>`);
+  else tl.push(`<div><i></i><span style="color:var(--t2)">Belum dihubungi${d?' · '+esc(ago(l.t).replace(' lepas','')):''}</span></div>`);
+  if(l.fuLast) tl.push(`<div><i class="g1"></i><span>Follow up terakhir · ${esc(fmtD(l.fuLast))}</span></div>`);
+  if(l.fuNext) tl.push(`<div><i></i><span>Follow up seterusnya · <b>${esc(fmtD(l.fuNext))}</b></span></div>`);
+  const pics=S.fighters.slice(); if(l.fighter&&pics.indexOf(l.fighter)<0) pics.push(l.fighter);
+  const un=v=>v?esc(v):'<span class="na">Tidak tersedia</span>';
+  const src=web?`<div class="card src"><h3>Sumber lead</h3><b>Sumber borang</b> Website Coaching<br><b>Website</b> coaching.akramzuhair.com<br><b>Lead Source</b> ${un(w.leadSource)}<br><b>UTM Source</b> ${un(w.utmSource)}<br><b>UTM Medium</b> ${un(w.utmMedium)}<br><b>UTM Campaign</b> ${un(w.utmCampaign)}<br><b>UTM Content</b> ${un(w.utmContent)}<br><b>Lead ID</b> ${esc(l.id)}</div>`
+    :`<div class="card src"><h3>Sumber iklan</h3><b>Campaign</b> ${esc(l.campaign||'—')}<br><b>Ad set</b> ${esc(l.adset||'—')}<br><b>Ad</b> ${esc(l.ad||'—')}<br><b>Form</b> ${esc(l.form||'—')}<br><b>Platform</b> ${esc(platName(l.platform))}${l.organic?'<br><b>Organik</b> ya':''}</div>`;
+  return `<button class="back" data-act="back">${I.back}Lead</button>
+  <div class="dh">${avatar(l.nama,64)}<div style="flex:1;min-width:0"><h2>${esc(l.nama||'(tiada nama)')}</h2><div class="sub">${sub}</div></div><div class="tags"><span class="sb ${web?'web':'meta'}">${web?'Website Coaching':'Meta Ads'}</span>${pill(l.status)}</div></div>
   <div class="acts">${wa?`<a class="wa" href="https://wa.me/${wa}" target="_blank" rel="noopener">${I.chat}WhatsApp ${esc(l.phone)}</a>`:''}${l.phone?`<a class="btn" href="tel:${esc(String(l.phone).replace(/[^\d+]/g,''))}">${I.call}Call</a>`:''}${l.email?`<a class="btn" href="mailto:${esc(l.email)}">${I.mail}Emel</a>`:''}</div>
   <div class="seg">${S.statuses.map(s=>`<button data-st="${esc(s)}" style="--c:${ST[s]||'#9A9AA2'}" class="${l.status===s?'on':''}">${esc(s)}</button>`).join('')}</div>
-  <div class="card"><h3>Jawapan form</h3><div class="qa">${(l.jawapan||[]).map(x=>`<div><label>${esc(label(x.q))}</label>${esc(pretty(x.a))}</div>`).join('')}${l.email?`<div><label>Emel</label>${esc(l.email)}</div>`:''}${l.phone?`<div><label>Telefon</label>${esc(l.phone)}</div>`:''}</div></div>
-  <div class="two"><div class="card"><h3>Aktiviti</h3><div class="tl"><div><i class="g1"></i><span><b>Lead masuk</b> dari iklan${d?' · '+esc(fmtT(d)):''}</span></div>${l.kemaskini?`<div><i class="g1"></i><span><b>${esc(l.status)}</b>${l.oleh?' · '+esc(l.oleh):''} · ${esc(ago(l.kemaskini))}</span></div>`:`<div><i></i><span style="color:var(--t2)">Belum dihubungi${d?' · '+esc(ago(l.t).replace(' lepas','')):''}</span></div>`}</div>
-   <textarea id="nota" maxlength="600" placeholder="Tulis nota selepas call…">${esc(nota)}</textarea><div class="sv"><button data-act="nota" ${S.saving?'disabled':''}>Simpan nota</button><span id="sv">${S.saved===l.id?'Disimpan ✓':''}</span></div></div>
-  <div class="card src"><h3>Sumber iklan</h3><b>Campaign</b> ${esc(l.campaign||'—')}<br><b>Ad set</b> ${esc(l.adset||'—')}<br><b>Ad</b> ${esc(l.ad||'—')}<br><b>Form</b> ${esc(l.form||'—')}<br><b>Platform</b> ${esc(platName(l.platform))}${l.organic?'<br><b>Organik</b> ya':''}</div></div>`;
-  return h;
+  <div class="card"><h3>Jawapan form</h3><div class="qa">${qa}</div></div>
+  <div class="two"><div class="card"><h3>Aktiviti</h3><div class="tl">${tl.join('')}</div>
+   <div class="fld">Fighter / PIC<select id="pic" ${S.saving?'disabled':''}><option value="">Belum assign</option>${pics.map(n=>`<option ${l.fighter===n?'selected':''}>${esc(n)}</option>`).join('')}</select></div>
+   <div class="f2"><div class="fld">Follow up terakhir<input type="date" data-k="fuLast" value="${esc(dval(l,'fuLast'))}"></div><div class="fld">Follow up seterusnya<input type="date" data-k="fuNext" value="${esc(dval(l,'fuNext'))}"></div></div>
+   <div class="fld">Nilai deal<div class="rm"><em>RM</em><input type="number" inputmode="decimal" min="0" step="0.01" data-k="deal" placeholder="0.00" value="${esc(dval(l,'deal'))}"></div></div>
+   <textarea data-k="nota" id="nota" maxlength="1000" placeholder="Tulis nota sales selepas call…">${esc(dval(l,'nota'))}</textarea><div class="sv"><button data-act="simpan" ${S.saving?'disabled':''}>Simpan</button><span id="sv">${S.saved===l.id?'Disimpan ✓':''}</span></div></div>
+  ${src}</div>`;
 }
 function loginHtml(){
   return `<div class="login"><form class="lg" id="lf"><div class="logo"><img src="icon-192.png" alt="">Leads Coaching</div><p>Masukkan PIN untuk lihat lead.</p><input id="pin" type="password" inputmode="text" autocomplete="current-password" placeholder="PIN" autofocus><button type="submit">Buka</button>${S.lockMsg?`<div class="err">${esc(S.lockMsg)}</div>`:''}</form></div>`;
 }
-function render(keepDraft){
+function render(force){
   if(!PIN){ document.body.className=''; $app.innerHTML=loginHtml(); return; }
   document.body.classList.toggle('has-sel',!!S.sel&&!wide());
-  const t=document.activeElement, typing=t&&(t.id==='nota'||t.id==='q');
+  const t=document.activeElement, inDet=!!(t&&t.closest&&t.closest('#dt')&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)), inQ=!!(t&&t.id==='q');
   if(!document.getElementById('lst')){
     $app.innerHTML=`<div class="app"><aside class="side" id="sd"></aside><section class="list" id="lst"></section><main class="det" id="dt"></main></div><div class="bd" data-act="drawer"></div>`;
   }
   document.getElementById('sd').innerHTML=sideHtml();
-  if(!typing||t.id!=='q') document.getElementById('lst').innerHTML=listHtml();
-  if(!(typing&&t.id==='nota')) document.getElementById('dt').innerHTML=detHtml();
+  if(!inQ) document.getElementById('lst').innerHTML=listHtml();
+  if(force||!inDet) document.getElementById('dt').innerHTML=detHtml();     // auto-refresh tak ganggu medan yang sedang ditaip; tindakan pengguna sentiasa dipaparkan
 }
 function toast(m){ const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),3200); }
 
 /* ---------- actions ---------- */
 async function save(id,patch){
   const l=S.leads.find(x=>x.id===id); if(!l) return;
-  const prev=Object.assign({},l); Object.assign(l,patch); if(patch.status||patch.fighter!==undefined||patch.nota!==undefined){ l.kemaskini=new Date().toISOString(); l.oleh=''; }
-  S.saving=true; render();
-  try{ const r=await api(Object.assign({action:'leadUpdate',id:id,oleh:''},patch)); Object.assign(l,{status:r.status,fighter:r.fighter,nota:r.nota,kemaskini:r.kemaskini,oleh:r.oleh}); delete S.draft[id]; S.saved=patch.nota!==undefined?id:null; }
-  catch(e){ S.saved=null; Object.assign(l,prev); toast(e.message); if(isPinErr(e.message)){ ls.del(PIN_KEY); PIN=''; S.lockMsg=e.message; } }
-  S.saving=false; render();
+  const loc=Object.assign({},patch);
+  if('deal' in loc){ if(String(loc.deal).trim()===''){ loc.deal=null; } else { const n=Number(String(loc.deal).replace(/,/g,'')); if(!isFinite(n)||n<0){ toast('Nilai deal tak sah.'); return; } loc.deal=n; } }
+  const prev=Object.assign({},l); Object.assign(l,loc); l.kemaskini=new Date().toISOString(); l.oleh='';
+  S.saving=true; render(true);
+  try{
+    const r=await api(Object.assign({action:'leadUpdate',id:id,oleh:''},patch));
+    Object.assign(l,{status:r.status,fighter:r.fighter,nota:r.nota,fuLast:r.fuLast||'',fuNext:r.fuNext||'',deal:r.deal==null?null:r.deal,kemaskini:r.kemaskini,oleh:r.oleh});
+    if(S.draft[id]){ Object.keys(patch).forEach(k=>{ delete S.draft[id][k]; }); }
+    S.saved=['nota','fuLast','fuNext','deal'].some(k=>k in patch)?id:null;
+  }catch(e){ S.saved=null; Object.assign(l,prev); toast(e.message); if(isPinErr(e.message)){ ls.del(PIN_KEY); PIN=''; S.lockMsg=e.message; } }
+  S.saving=false; render(true);
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act],[data-f],[data-sel],[data-st]'); if(!a) return;
-  if(a.dataset.f){ S.f[a.dataset.f]=a.dataset.v; if(a.dataset.f!=='qk'&&a.dataset.f!=='q'){} document.body.classList.remove('drawer'); const v=visible(); if(wide()&&!v.some(l=>l.id===S.sel)) S.sel=(v[0]||{}).id||null; render(); return; }
-  if(a.dataset.sel){ S.sel=a.dataset.sel; render(); const dt=document.getElementById('dt'); if(dt) dt.scrollTop=0; return; }
+  if(a.dataset.f){ if(a.dataset.f==='all'){ S.f.st=S.f.sr=S.f.cp='semua'; } else S.f[a.dataset.f]=a.dataset.v; document.body.classList.remove('drawer'); const v=visible(); if(wide()&&!v.some(l=>l.id===S.sel)) S.sel=(v[0]||{}).id||null; render(true); return; }
+  if(a.dataset.sel){ S.sel=a.dataset.sel; render(true); const dt=document.getElementById('dt'); if(dt) dt.scrollTop=0; return; }
   if(a.dataset.st){ const l=cur(); if(l&&l.status!==a.dataset.st) save(l.id,{status:a.dataset.st}); return; }
   const act=a.dataset.act;
   if(act==='reload') load(true);
   else if(act==='drawer') document.body.classList.toggle('drawer');
-  else if(act==='back'){ S.sel=null; render(); }
+  else if(act==='back'){ S.sel=null; render(true); }
   else if(act==='lock'){ ls.del(PIN_KEY); ls.del(CACHE_KEY); PIN=''; S.lockMsg=''; S.leads=[]; S.sel=null; render(); }
-  else if(act==='nota'){ const l=cur(), ta=document.getElementById('nota'); if(l&&ta) save(l.id,{nota:ta.value}); }
+  else if(act==='simpan'){
+    const l=cur(); if(!l) return; const patch={};
+    ['nota','fuLast','fuNext','deal'].forEach(k=>{ const el=document.querySelector('#dt [data-k="'+k+'"]'); if(!el) return; const v=el.value, old=k==='deal'?(l.deal==null?'':String(l.deal)):(l[k]||''); if(String(v)!==String(old)) patch[k]=v; });
+    if(!Object.keys(patch).length){ toast('Tiada perubahan untuk disimpan.'); return; }
+    save(l.id,patch);
+  }
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='q'){ S.f.q=e.target.value; const l=document.getElementById('lst'); const pos=e.target.selectionStart; l.innerHTML=listHtml(); const q=document.getElementById('q'); q.focus(); q.setSelectionRange(pos,pos); }
-  else if(e.target.id==='nota'){ const l=cur(); if(l){ S.draft[l.id]=e.target.value; S.saved=null; const sv=document.getElementById('sv'); if(sv) sv.textContent=''; } }
+  else if(e.target.dataset&&e.target.dataset.k){ const l=cur(); if(l){ (S.draft[l.id]=S.draft[l.id]||{})[e.target.dataset.k]=e.target.value; S.saved=null; const sv=document.getElementById('sv'); if(sv) sv.textContent=''; } }
 });
 document.addEventListener('change',e=>{
-  if(false){}
+  if(e.target.id==='pic'){ const l=cur(); if(l&&l.fighter!==e.target.value) save(l.id,{fighter:e.target.value}); }
+  else if(e.target.dataset&&e.target.dataset.k){ const l=cur(); if(l){ (S.draft[l.id]=S.draft[l.id]||{})[e.target.dataset.k]=e.target.value; } }
 });
 document.addEventListener('submit',e=>{
   if(e.target.id==='lf'){ e.preventDefault(); const v=document.getElementById('pin').value.trim(); if(!v) return; PIN=v; ls.set(PIN_KEY,v); S.lockMsg=''; render(); load(true); }
 });
 window.addEventListener('resize',()=>{ if(PIN) render(); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&PIN&&!SAMPLE) load(); });
-setInterval(()=>{ if(!document.hidden&&PIN&&!SAMPLE&&!S.saving){ const t=document.activeElement; if(!(t&&(t.id==='nota'||t.id==='q'))) load(); } },60000);
+setInterval(()=>{ if(!document.hidden&&PIN&&!SAMPLE&&!S.saving){ const t=document.activeElement; if(!(t&&t.id==='q')) load(); } },60000);
 
 /* ---------- start ---------- */
 if(PIN){ try{ const c=JSON.parse(ls.get(CACHE_KEY)||'null'); if(c&&c.leads){ S.leads=c.leads; S.readAt=c.readAt; S.stale=true; S.statuses=STATUSES; if(wide()) S.sel=(visible()[0]||{}).id||null; } }catch(e){} }
