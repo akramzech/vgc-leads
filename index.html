@@ -158,7 +158,7 @@ let PIN = SAMPLE ? 'sample' : ls.get(PIN_KEY);
 const $app = document.getElementById('app');
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TZ='Asia/Kuala_Lumpur';
-const fmtT = d => new Intl.DateTimeFormat('en-MY',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}).format(d).replace(/\s?(am|pm)/i,m=>' '+m.trim().toUpperCase()).replace('AM','PG').replace('PM','PTG');
+const fmtT = d => new Intl.DateTimeFormat('en-MY',{timeZone:TZ,hour:'numeric',minute:'2-digit',hour12:true}).format(d).replace(/\s?(am|pm)/i,m=>' '+m.trim().toUpperCase());
 const ymd = d => new Intl.DateTimeFormat('en-CA',{timeZone:TZ}).format(d);
 const BLN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 function dayLabel(d){ const a=ymd(d), n=new Date(), b=ymd(n), y=ymd(new Date(n.getTime()-864e5)); if(a===b) return 'Hari ni'; if(a===y) return 'Semalam'; const p=a.split('-'); return (+p[2])+' '+BLN[+p[1]-1]+(p[0]!==b.slice(0,4)?' '+p[0]:''); }
